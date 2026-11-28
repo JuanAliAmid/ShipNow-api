@@ -517,6 +517,16 @@ DELETE /api/orders/:oid
 
 ## Mocking y carga de datos de prueba
 
+## Deliveries
+
+- `GET /api/deliveries`: listar entregas.
+- `GET /api/deliveries/:did`: obtener una entrega.
+- `POST /api/deliveries`: crear una entrega.
+- `PUT /api/deliveries/:did/status`: actualizar el estado.
+- `DELETE /api/deliveries/:did`: eliminar una entrega.
+
+El detalle de los bodies y respuestas está en Swagger (`/api/docs`).
+
 * **GET** (genera sin guardar): `/api/mocks/users`, `/api/mocks/drivers`, `/api/mocks/orders`, `/api/mocks/deliveries` — todos aceptan `?qty=N`.
 * **POST** (genera e inserta en MongoDB): `/api/mocks/seed?type=<storeOwner|stores|users|drivers|orders|deliveries>&qty=N`
 
@@ -691,10 +701,12 @@ Se guardan en la carpeta `logs/` de la raíz, con rotación por tamaño (5 MB po
 - `combined.log`: toda la actividad desde el nivel mínimo del entorno (`debug` en desarrollo, `info` en producción).
 
 Al superar los 5 MB el archivo se rota y se conservan hasta 5.
+El formato de los archivos depende del entorno: en desarrollo y test es texto legible (`fecha [nivel] mensaje`) y en producción es JSON, con una línea por evento (`level`, `message`, `timestamp`).
 
 ### Archivos ignorados en Git
 
-Se ignoran `logs/*.log` (los registros de errores y fatales) porque cambian todo el tiempo, pueden tener información sensible y cada entorno tiene sus propios archivos.
+Se ignoran `logs/*.log` (`error.log`, `combined.log` y sus rotados) porque cambian todo el tiempo, pueden tener información sensible y cada entorno tiene sus propios archivos.
+El formato de los archivos depende del entorno: en desarrollo y test es texto legible (`fecha [nivel] mensaje`) y en producción es JSON, con una línea por evento (`level`, `message`, `timestamp`).
 
 ### Cómo probar el logger
 
@@ -759,18 +771,17 @@ La app (`app.js`) está separada del arranque del servidor, así que los tests l
 
 ### Módulos cubiertos
 
-- **Health**: Estado de la API.
+- **Health**: Estado de la API (200) y base desconectada (503).
 - **Users**: Crear, listar, obtener por id, actualizar y eliminar, con errores (campos faltantes, usuario inexistente, id con formato inválido y email duplicado en post y put).
 - **Deliveries**: Listar, crear, obtener por id, actualizar estado por id y eliminar por id, con errores (delivery inexistente, valor de status inválido).
 - **Orders**: Crear, listar, obtener por id, actualizar estado y eliminar, con errores (datos incompletos, items vacíos, cantidad inválida en un item, recurso inexistente, estado inválido, stock insuficiente, formato de id inválido en get, put de estado y delete).
 - **Mocks**: GET de usuarios, orders, deliveries y drivers mock y POST `/seed` (comprueba que se guardó en la base), con errores por cantidad inválida en el GET de users, orders, deliveries y drivers y en el seed (`INVALID_QUANTITY`), tipo inexistente (`TYPE_NOT_FOUND`) y datos previos faltantes en el seed (`USER_NOT_FOUND`, `STORE_NOT_FOUND`, `PRODUCT_NOT_FOUND`, `ORDER_NOT_FOUND`, `DRIVERS_NOT_FOUND`), más el GET de orders sin productos cargados (`NO_SAVED_PRODUCTS`).
 - **Carga de archivos**: documentos de usuario y comprobantes de pedido. Cada test arma un PNG de 1x1 píxel en memoria (`Buffer` desde base64), así que no hacen falta archivos en el repo, y un `afterEach` borra el archivo subido. Cubren la carga exitosa y los errores (sin archivo, `documentType` inválido o vacío).
-- **Logger**: `GET /loggerTest`, con error 404 (`ROUTE_NOT_FOUND`) al usar un método no soportado.
-- **Swagger**: `GET /api/docs/`. No tiene caso de error porque es documentación estática, sin errores de negocio.
+- **Logger**: `GET /loggerTest`, con error 404 (`ROUTE_NOT_FOUND`) al usar un método no soportado, y la creación de `error.log` y `combined.log`.
+- **Swagger**: `GET /api/docs/` y un test que comprueba que el 404 real de `GET /api/users/{uid}` coincide con el 404 documentado en la doc.
 - **Stores**: Crear, listar, actualizar, obtener por id, eliminar por id, con errores 400 por id con formato inválido, 400 por falta de datos obligatorios y 404 por tienda inexistente.
 - **Products**: Crear, listar, obtener por id, actualizar, eliminar por id, con errores 400 por falta de campos obligatorios, 400 por valor de precio inválido y 404 por producto no encontrado. Default de limit en 10, limit válido, página 2 y tope de 50".
 - **Rutas inexistentes**: 404 con el formato de error definido.
-- **Health**: 503, base desconectada.
 
 Cada test valida el status HTTP y la estructura del body (en los errores, `status`, `error` y `message`).
 

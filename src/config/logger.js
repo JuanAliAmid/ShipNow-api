@@ -9,9 +9,10 @@ const logger = winston.createLogger({
 
     format: winston.format.combine(
         winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
-        winston.format.printf(({ timestamp, level, message }) => {
-            return `${timestamp} [${level}] ${message}`
-        })
+        env.nodeEnv === 'production' ? winston.format.json() :
+            winston.format.printf(({ timestamp, level, message }) => {
+                return `${timestamp} [${level}] ${message}`
+            })
     )
 });
 
