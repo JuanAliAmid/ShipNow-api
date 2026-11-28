@@ -515,8 +515,6 @@ Body de ejemplo:
 DELETE /api/orders/:oid
 ```
 
-## Mocking y carga de datos de prueba
-
 ## Deliveries
 
 - `GET /api/deliveries`: listar entregas.
@@ -526,6 +524,8 @@ DELETE /api/orders/:oid
 - `DELETE /api/deliveries/:did`: eliminar una entrega.
 
 El detalle de los bodies y respuestas está en Swagger (`/api/docs`).
+
+## Mocking y carga de datos de prueba
 
 * **GET** (genera sin guardar): `/api/mocks/users`, `/api/mocks/drivers`, `/api/mocks/orders`, `/api/mocks/deliveries` — todos aceptan `?qty=N`.
 * **POST** (genera e inserta en MongoDB): `/api/mocks/seed?type=<storeOwner|stores|users|drivers|orders|deliveries>&qty=N`
@@ -706,7 +706,6 @@ El formato de los archivos depende del entorno: en desarrollo y test es texto le
 ### Archivos ignorados en Git
 
 Se ignoran `logs/*.log` (`error.log`, `combined.log` y sus rotados) porque cambian todo el tiempo, pueden tener información sensible y cada entorno tiene sus propios archivos.
-El formato de los archivos depende del entorno: en desarrollo y test es texto legible (`fecha [nivel] mensaje`) y en producción es JSON, con una línea por evento (`level`, `message`, `timestamp`).
 
 ### Cómo probar el logger
 
@@ -721,7 +720,7 @@ En ambos entornos, `error.log` contendrá solo los errores y fatales registrados
 - En desarrollo, los logs se muestran en la terminal (los 6 niveles) y también se guardan en archivos.
 - En producción y en test, no hay salida por consola: los logs se guardan solo en archivos.
 
-### Tracking de envíos
+## Tracking de envíos
 
 En ShipNow, un pedido (`Order`) representa un envío. El seguimiento (tracking) se resuelve con el campo `status`:
 
@@ -780,7 +779,7 @@ La app (`app.js`) está separada del arranque del servidor, así que los tests l
 - **Logger**: `GET /loggerTest`, con error 404 (`ROUTE_NOT_FOUND`) al usar un método no soportado, y la creación de `error.log` y `combined.log`.
 - **Swagger**: `GET /api/docs/` y un test que comprueba que el 404 real de `GET /api/users/{uid}` coincide con el 404 documentado en la doc.
 - **Stores**: Crear, listar, actualizar, obtener por id, eliminar por id, con errores 400 por id con formato inválido, 400 por falta de datos obligatorios y 404 por tienda inexistente.
-- **Products**: Crear, listar, obtener por id, actualizar, eliminar por id, con errores 400 por falta de campos obligatorios, 400 por valor de precio inválido y 404 por producto no encontrado. Default de limit en 10, limit válido, página 2 y tope de 50".
+- **Products**: Crear, listar, obtener por id, actualizar, eliminar por id, con errores 400 por falta de campos obligatorios, 400 por valor de precio inválido y 404 por producto no encontrado. Default de limit en 10, limit válido, página 2 y tope de 50.
 - **Rutas inexistentes**: 404 con el formato de error definido.
 
 Cada test valida el status HTTP y la estructura del body (en los errores, `status`, `error` y `message`).
@@ -857,7 +856,10 @@ Desde la raíz del proyecto:
 docker compose up --build
 ```
 
+(equivale a `docker-compose up --build` en instalaciones antiguas de Docker Compose).
+
 Esto construye la imagen de la API (Dockerfile multi-stage) y levanta dos servicios:
+
 - **api**: la API de ShipNow, disponible en `http://localhost:8080`.
 - **mongo**: una base MongoDB propia del compose, con healthcheck. La API espera a que esté "healthy" antes de iniciar.
 
