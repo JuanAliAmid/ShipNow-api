@@ -34,6 +34,7 @@ describe('Deliveries API', () => {
     //Get all
     describe('Delivery list', () => {
         it('debería responder con una lista de deliveries', async () => {
+            
             const delivery = await deliveriesFixture();
             const response = await request(app).get('/api/deliveries');
 
